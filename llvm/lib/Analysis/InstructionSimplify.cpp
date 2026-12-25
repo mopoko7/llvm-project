@@ -5317,6 +5317,19 @@ simplifySelectInst(Value *Cond, Value *TrueVal, Value *FalseVal,
                                         DropAnnotations, MaxRecurse))
     return V;
 
+  if (Cond->getType() == TrueVal->getType()) {
+    // C && X
+    if (match(FalseVal, m_ZeroInt()))
+      if (std::optional<bool> Imp = isImpliedCondition(Cond, TrueVal, Q.DL))
+        return *Imp ? Cond : ConstantInt::getFalse(Cond->getType());
+
+    // C || X
+    if (match(TrueVal, m_One()))
+      if (std::optional<bool> Imp =
+              isImpliedCondition(Cond, FalseVal, Q.DL, false))
+        return *Imp ? ConstantInt::getTrue(Cond->getType()) : Cond;
+  }
+
   std::optional<bool> Imp = isImpliedByDomCondition(Cond, Q.CtxI, Q.DL);
   if (Imp)
     return *Imp ? TrueVal : FalseVal;

@@ -54,11 +54,7 @@ define i1 @umax_null_multiuse_condition(ptr %x, ptr %y) {
 define i1 @umax_null_logical_or(ptr %x, ptr %y) {
 ; CHECK-LABEL: @umax_null_logical_or(
 ; CHECK-NEXT:    [[XNULL:%.*]] = icmp eq ptr [[X:%.*]], null
-; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq ptr [[X]], null
-; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[Y:%.*]], null
-; CHECK-NEXT:    [[MINMAXNULL:%.*]] = and i1 [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[XNULL]], i1 true, i1 [[MINMAXNULL]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[XNULL]]
 ;
   %xnull = icmp eq ptr %x, null
   %cmp = icmp ugt ptr %x, %y
@@ -85,11 +81,7 @@ define i1 @umax_null_logical_or_commuted(ptr %x, ptr %y) {
 define i1 @umax_nonnull_logical_and(ptr %x, ptr %y) {
 ; CHECK-LABEL: @umax_nonnull_logical_and(
 ; CHECK-NEXT:    [[XNULL:%.*]] = icmp ne ptr [[X:%.*]], null
-; CHECK-NEXT:    [[TMP1:%.*]] = icmp ne ptr [[X]], null
-; CHECK-NEXT:    [[TMP2:%.*]] = icmp ne ptr [[Y:%.*]], null
-; CHECK-NEXT:    [[MINMAXNULL:%.*]] = or i1 [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[XNULL]], i1 [[MINMAXNULL]], i1 false
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[XNULL]]
 ;
   %xnull = icmp ne ptr %x, null
   %cmp = icmp ugt ptr %x, %y
@@ -137,8 +129,7 @@ define i1 @umax_null_multiuse_cmp(ptr %x, ptr %y) {
 ; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq ptr [[Y:%.*]], null
 ; CHECK-NEXT:    [[MINMAXNULL:%.*]] = and i1 [[TMP1]], [[TMP2]]
 ; CHECK-NEXT:    call void @use_i1(i1 [[MINMAXNULL]])
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[XNULL]], i1 true, i1 [[MINMAXNULL]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[XNULL]]
 ;
   %xnull = icmp eq ptr %x, null
   %cmp = icmp ugt ptr %x, %y
@@ -152,11 +143,7 @@ define i1 @umax_null_multiuse_cmp(ptr %x, ptr %y) {
 define i1 @umax_null_addrspace(ptr addrspace(1) %x, ptr addrspace(1) %y) {
 ; CHECK-LABEL: @umax_null_addrspace(
 ; CHECK-NEXT:    [[XNULL:%.*]] = icmp eq ptr addrspace(1) [[X:%.*]], null
-; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq ptr addrspace(1) [[X]], null
-; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq ptr addrspace(1) [[Y:%.*]], null
-; CHECK-NEXT:    [[MINMAXNULL:%.*]] = and i1 [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[XNULL]], i1 true, i1 [[MINMAXNULL]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[XNULL]]
 ;
   %xnull = icmp eq ptr addrspace(1) %x, null
   %cmp = icmp ugt ptr addrspace(1) %x, %y
@@ -169,11 +156,7 @@ define i1 @umax_null_addrspace(ptr addrspace(1) %x, ptr addrspace(1) %y) {
 define i1 @umax_null_nonintegral(ptr addrspace(2) %x, ptr addrspace(2) %y) {
 ; CHECK-LABEL: @umax_null_nonintegral(
 ; CHECK-NEXT:    [[XNULL:%.*]] = icmp eq ptr addrspace(2) [[X:%.*]], null
-; CHECK-NEXT:    [[TMP1:%.*]] = icmp eq ptr addrspace(2) [[X]], null
-; CHECK-NEXT:    [[TMP2:%.*]] = icmp eq ptr addrspace(2) [[Y:%.*]], null
-; CHECK-NEXT:    [[MINMAXNULL:%.*]] = and i1 [[TMP1]], [[TMP2]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[XNULL]], i1 true, i1 [[MINMAXNULL]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[XNULL]]
 ;
   %xnull = icmp eq ptr addrspace(2) %x, null
   %cmp = icmp ugt ptr addrspace(2) %x, %y

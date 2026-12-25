@@ -7,9 +7,7 @@ define i1 @and_implies_true(i32 %x, i32 %y) {
 ; CHECK-LABEL: define i1 @and_implies_true(
 ; CHECK-SAME: i32 [[X:%.*]], i32 [[Y:%.*]]) {
 ; CHECK-NEXT:    [[A:%.*]] = icmp ult i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[B:%.*]] = icmp ule i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[A]], i1 [[B]], i1 false
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[A]]
 ;
   %a = icmp ult i32 %x, %y
   %b = icmp ule i32 %x, %y
@@ -20,10 +18,7 @@ define i1 @and_implies_true(i32 %x, i32 %y) {
 define i1 @and_implies_false(i32 %x, i32 %y) {
 ; CHECK-LABEL: define i1 @and_implies_false(
 ; CHECK-SAME: i32 [[X:%.*]], i32 [[Y:%.*]]) {
-; CHECK-NEXT:    [[A:%.*]] = icmp ult i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[B:%.*]] = icmp ugt i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[A]], i1 [[B]], i1 false
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 false
 ;
   %a = icmp ult i32 %x, %y
   %b = icmp ugt i32 %x, %y
@@ -34,10 +29,7 @@ define i1 @and_implies_false(i32 %x, i32 %y) {
 define i1 @or_implies_true(i32 %x, i32 %y) {
 ; CHECK-LABEL: define i1 @or_implies_true(
 ; CHECK-SAME: i32 [[X:%.*]], i32 [[Y:%.*]]) {
-; CHECK-NEXT:    [[A:%.*]] = icmp uge i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[B:%.*]] = icmp ule i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[A]], i1 true, i1 [[B]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 true
 ;
   %a = icmp uge i32 %x, %y
   %b = icmp ule i32 %x, %y
@@ -49,9 +41,7 @@ define i1 @or_implies_false(i32 %x, i32 %y) {
 ; CHECK-LABEL: define i1 @or_implies_false(
 ; CHECK-SAME: i32 [[X:%.*]], i32 [[Y:%.*]]) {
 ; CHECK-NEXT:    [[A:%.*]] = icmp uge i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[B:%.*]] = icmp ugt i32 [[X]], [[Y]]
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[A]], i1 true, i1 [[B]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[A]]
 ;
   %a = icmp uge i32 %x, %y
   %b = icmp ugt i32 %x, %y
@@ -62,10 +52,7 @@ define i1 @or_implies_false(i32 %x, i32 %y) {
 define <2 x i1> @and_implies_false_vector(<2 x i32> %x, <2 x i32> %y) {
 ; CHECK-LABEL: define <2 x i1> @and_implies_false_vector(
 ; CHECK-SAME: <2 x i32> [[X:%.*]], <2 x i32> [[Y:%.*]]) {
-; CHECK-NEXT:    [[A:%.*]] = icmp ult <2 x i32> [[X]], [[Y]]
-; CHECK-NEXT:    [[B:%.*]] = icmp ugt <2 x i32> [[X]], [[Y]]
-; CHECK-NEXT:    [[R:%.*]] = select <2 x i1> [[A]], <2 x i1> [[B]], <2 x i1> zeroinitializer
-; CHECK-NEXT:    ret <2 x i1> [[R]]
+; CHECK-NEXT:    ret <2 x i1> zeroinitializer
 ;
   %a = icmp ult <2 x i32> %x, %y
   %b = icmp ugt <2 x i32> %x, %y

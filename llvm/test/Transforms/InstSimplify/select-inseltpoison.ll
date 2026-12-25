@@ -672,9 +672,7 @@ define <2 x i1> @and_cmps_vector(<2 x i32> %x) {
 define i1 @or_cmps(float %x) {
 ; CHECK-LABEL: @or_cmps(
 ; CHECK-NEXT:    [[CMP1:%.*]] = fcmp uno float [[X:%.*]], 4.200000e+01
-; CHECK-NEXT:    [[CMP2:%.*]] = fcmp uno float [[X]], 5.200000e+01
-; CHECK-NEXT:    [[R:%.*]] = select i1 [[CMP1]], i1 true, i1 [[CMP2]]
-; CHECK-NEXT:    ret i1 [[R]]
+; CHECK-NEXT:    ret i1 [[CMP1]]
 ;
   %cmp1 = fcmp uno float %x, 42.0
   %cmp2 = fcmp uno float %x, 52.0
