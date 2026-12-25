@@ -86,6 +86,104 @@ else:
   ret i1 false
 }
 
+; Logical and/or written as select.
+
+define i1 @trunc_mask_logical_and_implies_false(i16 %x) {
+;
+; CHECK-LABEL: define i1 @trunc_mask_logical_and_implies_false(
+; CHECK-SAME: i16 [[X:%.*]]) {
+; CHECK-NEXT:    [[T:%.*]] = trunc i16 [[X]] to i8
+; CHECK-NEXT:    [[C:%.*]] = icmp eq i8 [[T]], 4
+; CHECK-NEXT:    [[M:%.*]] = and i16 [[X]], 255
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i16 [[M]], 4
+; CHECK-NEXT:    [[S:%.*]] = select i1 [[C]], i1 [[R]], i1 false
+; CHECK-NEXT:    ret i1 [[S]]
+;
+  %t = trunc i16 %x to i8
+  %c = icmp eq i8 %t, 4
+  %m = and i16 %x, 255
+  %r = icmp ult i16 %m, 4
+  %s = select i1 %c, i1 %r, i1 false
+  ret i1 %s
+}
+
+define i1 @trunc_mask_logical_and_implies_true(i16 %x) {
+;
+; CHECK-LABEL: define i1 @trunc_mask_logical_and_implies_true(
+; CHECK-SAME: i16 [[X:%.*]]) {
+; CHECK-NEXT:    [[T:%.*]] = trunc i16 [[X]] to i8
+; CHECK-NEXT:    [[C:%.*]] = icmp ult i8 [[T]], 4
+; CHECK-NEXT:    [[M:%.*]] = and i16 [[X]], 255
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i16 [[M]], 10
+; CHECK-NEXT:    [[S:%.*]] = select i1 [[C]], i1 [[R]], i1 false
+; CHECK-NEXT:    ret i1 [[S]]
+;
+  %t = trunc i16 %x to i8
+  %c = icmp ult i8 %t, 4
+  %m = and i16 %x, 255
+  %r = icmp ult i16 %m, 10
+  %s = select i1 %c, i1 %r, i1 false
+  ret i1 %s
+}
+
+; !(t != 4) means t == 4, so m > 3.
+define i1 @trunc_mask_logical_or_implies_true(i16 %x) {
+;
+; CHECK-LABEL: define i1 @trunc_mask_logical_or_implies_true(
+; CHECK-SAME: i16 [[X:%.*]]) {
+; CHECK-NEXT:    [[T:%.*]] = trunc i16 [[X]] to i8
+; CHECK-NEXT:    [[C:%.*]] = icmp ne i8 [[T]], 4
+; CHECK-NEXT:    [[M:%.*]] = and i16 [[X]], 255
+; CHECK-NEXT:    [[R:%.*]] = icmp ugt i16 [[M]], 3
+; CHECK-NEXT:    [[S:%.*]] = select i1 [[C]], i1 true, i1 [[R]]
+; CHECK-NEXT:    ret i1 [[S]]
+;
+  %t = trunc i16 %x to i8
+  %c = icmp ne i8 %t, 4
+  %m = and i16 %x, 255
+  %r = icmp ugt i16 %m, 3
+  %s = select i1 %c, i1 true, i1 %r
+  ret i1 %s
+}
+
+define i1 @trunc_mask_logical_or_implies_false(i16 %x) {
+;
+; CHECK-LABEL: define i1 @trunc_mask_logical_or_implies_false(
+; CHECK-SAME: i16 [[X:%.*]]) {
+; CHECK-NEXT:    [[T:%.*]] = trunc i16 [[X]] to i8
+; CHECK-NEXT:    [[C:%.*]] = icmp ne i8 [[T]], 4
+; CHECK-NEXT:    [[M:%.*]] = and i16 [[X]], 255
+; CHECK-NEXT:    [[R:%.*]] = icmp ult i16 [[M]], 4
+; CHECK-NEXT:    [[S:%.*]] = select i1 [[C]], i1 true, i1 [[R]]
+; CHECK-NEXT:    ret i1 [[S]]
+;
+  %t = trunc i16 %x to i8
+  %c = icmp ne i8 %t, 4
+  %m = and i16 %x, 255
+  %r = icmp ult i16 %m, 4
+  %s = select i1 %c, i1 true, i1 %r
+  ret i1 %s
+}
+
+define <2 x i1> @trunc_mask_logical_and_vector(<2 x i16> %x) {
+;
+; CHECK-LABEL: define <2 x i1> @trunc_mask_logical_and_vector(
+; CHECK-SAME: <2 x i16> [[X:%.*]]) {
+; CHECK-NEXT:    [[T:%.*]] = trunc <2 x i16> [[X]] to <2 x i8>
+; CHECK-NEXT:    [[C:%.*]] = icmp eq <2 x i8> [[T]], splat (i8 4)
+; CHECK-NEXT:    [[M:%.*]] = and <2 x i16> [[X]], splat (i16 255)
+; CHECK-NEXT:    [[R:%.*]] = icmp ult <2 x i16> [[M]], splat (i16 4)
+; CHECK-NEXT:    [[S:%.*]] = select <2 x i1> [[C]], <2 x i1> [[R]], <2 x i1> zeroinitializer
+; CHECK-NEXT:    ret <2 x i1> [[S]]
+;
+  %t = trunc <2 x i16> %x to <2 x i8>
+  %c = icmp eq <2 x i8> %t, <i8 4, i8 4>
+  %m = and <2 x i16> %x, <i16 255, i16 255>
+  %r = icmp ult <2 x i16> %m, <i16 4, i16 4>
+  %s = select <2 x i1> %c, <2 x i1> %r, <2 x i1> zeroinitializer
+  ret <2 x i1> %s
+}
+
 define <2 x i1> @trunc_mask_and_vector(<2 x i16> %x) {
 ; CHECK-LABEL: define <2 x i1> @trunc_mask_and_vector(
 ; CHECK-SAME: <2 x i16> [[X:%.*]]) {
