@@ -8498,9 +8498,9 @@ isImpliedCondCommonOperandWithCR(CmpPredicate LPred, const ConstantRange &LCR,
 /// is true.  Return false if LHS implies RHS is false. Otherwise, return
 /// std::nullopt if we can't infer anything.
 static std::optional<bool>
-isImpliedCondICmps(CmpPredicate LPred, const Value *L0, const Value *L1,
-                   CmpPredicate RPred, const Value *R0, const Value *R1,
-                   const DataLayout &DL, bool LHSIsTrue) {
+isImpliedCondICmpsImpl(CmpPredicate LPred, const Value *L0, const Value *L1,
+                       CmpPredicate RPred, const Value *R0, const Value *R1,
+                       const DataLayout &DL, bool LHSIsTrue) {
   // The rest of the logic assumes the LHS condition is true.  If that's not the
   // case, invert the predicate to make it so.
   if (!LHSIsTrue)
@@ -8614,6 +8614,43 @@ isImpliedCondICmps(CmpPredicate LPred, const Value *L0, const Value *L1,
       return false;
   }
 
+  return std::nullopt;
+}
+
+/// If \p T is `trunc X to iN` and \p A is `and X, 2^N-1`, both hold the same
+/// bits, so a compare "T pred C" is equivalent to "A pred zext(C)". Return the
+/// zero-extended constant, or nullptr if the pattern does not match or the
+/// predicate is signed (a signed narrow compare has no zext equivalent).
+static Constant *getZExtedTruncCmpConstant(CmpPredicate Pred, const Value *T,
+                                           const Value *C, const Value *A) {
+  const Value *X;
+  const APInt *CI, *Mask;
+  if (ICmpInst::isSigned(Pred) || !match(T, m_Trunc(m_Value(X))) ||
+      !match(C, m_APInt(CI)) ||
+      !match(A, m_c_And(m_Specific(X), m_APInt(Mask))))
+    return nullptr;
+  unsigned WideBits = Mask->getBitWidth();
+  if (*Mask != APInt::getLowBitsSet(WideBits, CI->getBitWidth()))
+    return nullptr;
+  return ConstantInt::get(A->getType(), CI->zext(WideBits));
+}
+
+static std::optional<bool>
+isImpliedCondICmps(CmpPredicate LPred, const Value *L0, const Value *L1,
+                   CmpPredicate RPred, const Value *R0, const Value *R1,
+                   const DataLayout &DL, bool LHSIsTrue) {
+  if (auto Implied =
+          isImpliedCondICmpsImpl(LPred, L0, L1, RPred, R0, R1, DL, LHSIsTrue))
+    return Implied;
+
+  // The operands differ, but one may be `trunc X` and the other `and X,
+  // lowmask`. Rewrite the trunc compare onto the `and` value and retry.
+  if (Constant *C = getZExtedTruncCmpConstant(LPred, L0, L1, R0))
+    return isImpliedCondICmpsImpl(LPred.dropSameSign(), R0, C, RPred, R0, R1,
+                                  DL, LHSIsTrue);
+  if (Constant *C = getZExtedTruncCmpConstant(RPred, R0, R1, L0))
+    return isImpliedCondICmpsImpl(LPred, L0, L1, RPred.dropSameSign(), L0, C,
+                                  DL, LHSIsTrue);
   return std::nullopt;
 }
 
